@@ -1,0 +1,338 @@
+{
+  "simple_observation": {
+    "resourceType": "Bundle",
+    "type": "transaction",
+    "entry": [
+      {
+        "resource": {
+          "resourceType": "Observation",
+          "status": "final",
+          "code": {
+            "coding": [
+              {
+                "system": "http://namaste.gov.in/ayurveda",
+                "code": "AYU001",
+                "display": "Vata Dosha Imbalance"
+              },
+              {
+                "system": "http://id.who.int/icd11/mms",
+                "code": "XK7D2A",
+                "display": "Traditional Medicine Diagnosis"
+              }
+            ],
+            "text": "Vata aggravation with digestive disturbances"
+          },
+          "subject": {
+            "reference": "Patient/patient-demo-001"
+          },
+          "effectiveDateTime": "2024-12-13T10:30:00Z"
+        }
+      }
+    ]
+  },
+  "patient_with_observations": {
+    "resourceType": "Bundle",
+    "type": "transaction",
+    "entry": [
+      {
+        "fullUrl": "urn:uuid:patient-001",
+        "resource": {
+          "resourceType": "Patient",
+          "id": "patient-001",
+          "identifier": [
+            {
+              "system": "http://hospital.example.org/patients",
+              "value": "P12345"
+            }
+          ],
+          "name": [
+            {
+              "text": "Rajesh Kumar",
+              "family": "Kumar",
+              "given": ["Rajesh"]
+            }
+          ],
+          "gender": "male",
+          "birthDate": "1985-06-15",
+          "address": [
+            {
+              "line": ["123 MG Road"],
+              "city": "Nagpur",
+              "state": "Maharashtra",
+              "postalCode": "440001",
+              "country": "IN"
+            }
+          ]
+        },
+        "request": {
+          "method": "POST",
+          "url": "Patient"
+        }
+      },
+      {
+        "fullUrl": "urn:uuid:obs-vata",
+        "resource": {
+          "resourceType": "Observation",
+          "status": "final",
+          "category": [
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                  "code": "exam",
+                  "display": "Exam"
+                }
+              ]
+            }
+          ],
+          "code": {
+            "coding": [
+              {
+                "system": "http://namaste.gov.in/ayurveda",
+                "code": "AYU001",
+                "display": "Vata Dosha Imbalance"
+              },
+              {
+                "system": "http://id.who.int/icd11/mms",
+                "code": "XK7D2A",
+                "display": "Traditional medicine diagnosis of constitutional imbalance"
+              }
+            ],
+            "text": "Vata dosha assessment showing significant imbalance"
+          },
+          "subject": {
+            "reference": "urn:uuid:patient-001"
+          },
+          "effectiveDateTime": "2024-12-13T10:30:00Z",
+          "performer": [
+            {
+              "display": "Dr. Priya Sharma, BAMS"
+            }
+          ],
+          "valueString": "Elevated Vata with dry skin, anxiety, irregular digestion",
+          "interpretation": [
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                  "code": "A",
+                  "display": "Abnormal"
+                }
+              ]
+            }
+          ],
+          "note": [
+            {
+              "text": "Patient reports increased stress and irregular eating patterns. Recommend Vata pacifying diet and lifestyle modifications."
+            }
+          ]
+        },
+        "request": {
+          "method": "POST",
+          "url": "Observation"
+        }
+      },
+      {
+        "fullUrl": "urn:uuid:obs-agni",
+        "resource": {
+          "resourceType": "Observation",
+          "status": "final",
+          "code": {
+            "coding": [
+              {
+                "system": "http://namaste.gov.in/ayurveda",
+                "code": "AYU101",
+                "display": "Agni Mandya"
+              },
+              {
+                "system": "http://id.who.int/icd11/mms",
+                "code": "XK8F1B",
+                "display": "Traditional medicine diagnosis of digestive function disorder"
+              }
+            ],
+            "text": "Weak digestive fire (Agni Mandya)"
+          },
+          "subject": {
+            "reference": "urn:uuid:patient-001"
+          },
+          "effectiveDateTime": "2024-12-13T10:30:00Z",
+          "valueString": "Mandagni - sluggish digestion with bloating"
+        },
+        "request": {
+          "method": "POST",
+          "url": "Observation"
+        }
+      }
+    ]
+  },
+  "medication_statement": {
+    "resourceType": "Bundle",
+    "type": "transaction",
+    "entry": [
+      {
+        "resource": {
+          "resourceType": "MedicationStatement",
+          "status": "active",
+          "medicationCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://namaste.gov.in/ayurveda",
+                "code": "AYU201",
+                "display": "Triphala Churna"
+              },
+              {
+                "system": "http://id.who.int/icd11/mms",
+                "code": "XM4P2K",
+                "display": "Traditional medicine herbal formulation"
+              }
+            ],
+            "text": "Triphala powder - Ayurvedic herbal compound"
+          },
+          "subject": {
+            "reference": "Patient/patient-001"
+          },
+          "effectiveDateTime": "2024-12-13T00:00:00Z",
+          "dosage": [
+            {
+              "text": "1 teaspoon with warm water before bed",
+              "timing": {
+                "repeat": {
+                  "frequency": 1,
+                  "period": 1,
+                  "periodUnit": "d",
+                  "when": ["HS"]
+                }
+              },
+              "route": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "26643006",
+                    "display": "Oral route"
+                  }
+                ]
+              }
+            }
+          ],
+          "note": [
+            {
+              "text": "Prescribed for digestive support and gentle detoxification. Duration: 3 months."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "diagnostic_report_prakriti": {
+    "resourceType": "Bundle",
+    "type": "transaction",
+    "entry": [
+      {
+        "resource": {
+          "resourceType": "DiagnosticReport",
+          "status": "final",
+          "code": {
+            "coding": [
+              {
+                "system": "http://namaste.gov.in/ayurveda",
+                "code": "AYU300",
+                "display": "Prakriti Assessment"
+              }
+            ],
+            "text": "Constitutional Analysis (Prakriti)"
+          },
+          "subject": {
+            "reference": "Patient/patient-001"
+          },
+          "effectiveDateTime": "2024-12-13T10:00:00Z",
+          "issued": "2024-12-13T11:00:00Z",
+          "performer": [
+            {
+              "display": "Dr. Amit Verma, MD (Ayu)"
+            }
+          ],
+          "result": [
+            {
+              "reference": "Observation/prakriti-vata"
+            },
+            {
+              "reference": "Observation/prakriti-pitta"
+            },
+            {
+              "reference": "Observation/prakriti-kapha"
+            }
+          ],
+          "conclusion": "Vata-Pitta Prakriti with Vata dominance (60% Vata, 30% Pitta, 10% Kapha)"
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Observation",
+          "id": "prakriti-vata",
+          "status": "final",
+          "code": {
+            "coding": [
+              {
+                "system": "http://namaste.gov.in/ayurveda",
+                "code": "AYU045",
+                "display": "Vata Prakruti"
+              }
+            ]
+          },
+          "subject": {
+            "reference": "Patient/patient-001"
+          },
+          "valueQuantity": {
+            "value": 60,
+            "unit": "%",
+            "system": "http://unitsofmeasure.org",
+            "code": "%"
+          }
+        }
+      }
+    ]
+  },
+  "invalid_bundle_missing_code": {
+    "resourceType": "Bundle",
+    "type": "transaction",
+    "entry": [
+      {
+        "resource": {
+          "resourceType": "Observation",
+          "status": "final",
+          "code": {
+            "coding": [
+              {
+                "system": "http://namaste.gov.in/ayurveda",
+                "code": "INVALID999",
+                "display": "This code does not exist"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "invalid_bundle_no_double_coding": {
+    "resourceType": "Bundle",
+    "type": "transaction",
+    "entry": [
+      {
+        "resource": {
+          "resourceType": "Observation",
+          "status": "final",
+          "code": {
+            "coding": [
+              {
+                "system": "http://namaste.gov.in/ayurveda",
+                "code": "AYU001",
+                "display": "Vata Dosha Imbalance"
+              }
+            ],
+            "text": "Only NAMASTE code, no ICD-11 mapping"
+          }
+        }
+      }
+    ]
+  }
+}

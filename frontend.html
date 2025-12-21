@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FHIR NAMASTE Terminology Service</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 300px;
+            font-family: 'Courier New', monospace;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .search-results,
+        .translation-result,
+        .validation-result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .result-item {
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-item h3 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .result-item p {
+            color: #666;
+            margin: 5px 0;
+        }
+
+        .code-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .auth-section {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .equivalence-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .equiv-exact { background: #28a745; color: white; }
+        .equiv-wider { background: #17a2b8; color: white; }
+        .equiv-narrower { background: #ffc107; color: black; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 FHIR NAMASTE Terminology Service</h1>
+            <p>India EHR Standards 2016 Compliant • Ayurveda-ICD11 Bridge • Double Coding Support</p>
+        </div>
+
+        <!-- Authentication Status -->
+        <div id="authStatus" class="alert alert-info" style="display: none;">
+            Logged in as: <strong id="currentUser"></strong> | 
+            <a href="#" onclick="logout()" style="color: inherit; text-decoration: underline;">Logout</a>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('search')">🔍 Code Search</button>
+            <button class="tab-btn" onclick="switchTab('translate')">🔄 Translate</button>
+            <button class="tab-btn" onclick="switchTab('bundle')">📦 Bundle Upload</button>
+            <button class="tab-btn" onclick="switchTab('icd11')">📚 ICD-11 Lookup</button>
+            <button class="tab-btn" onclick="switchTab('auth')">🔐 Login/Register</button>
+        </div>
+
+        <!-- Tab Content: Code Search -->
+        <div id="search-tab" class="tab-content active">
+            <h2>Search NAMASTE Codes (ValueSet $expand)</h2>
+            <div class="form-group">
+                <label>Search Query:</label>
+                <input type="text" id="searchQuery" placeholder="Enter code or term (e.g., 'vata', 'AYU001')" 
+                       onkeyup="handleSearchKeyup(event)">
+            </div>
+            <button onclick="searchCodes()">Search</button>
+            
+            <div class="loading" id="searchLoading">
+                <div class="spinner"></div>
+                Searching...
+            </div>
+            
+            <div id="searchResults" class="search-results" style="display: none;"></div>
+        </div>
+
+        <!-- Tab Content: Translate -->
+        <div id="translate-tab" class="tab-content">
+            <h2>Translate NAMASTE ↔ ICD-11 (ConceptMap $translate)</h2>
+            <div class="form-group">
+                <label>NAMASTE Code:</label>
+                <input type="text" id="translateCode" placeholder="Enter NAMASTE code (e.g., AYU001)">
+            </div>
+            <button onclick="translateCode()">Translate to ICD-11</button>
+            
+            <div class="loading" id="translateLoading">
+                <div class="spinner"></div>
+                Translating...
+            </div>
+            
+            <div id="translateResult" class="translation-result" style="display: none;"></div>
+        </div>
+
+        <!-- Tab Content: Bundle Upload -->
+        <div id="bundle-tab" class="tab-content">
+            <h2>FHIR Bundle Upload & Validation</h2>
+            
+            <div class="form-group">
+                <label>Load Sample Bundle:</label>
+                <select id="sampleBundleSelect" onchange="loadSampleBundle()">
+                    <option value="">-- Select Sample --</option>
+                    <option value="simple">Simple Observation</option>
+                    <option value="patient">Patient + Observation</option>
+                    <option value="invalid">Invalid Bundle (test)</option>
+                    <option value="generate">Generate from API</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>FHIR Bundle JSON:</label>
+                <textarea id="bundleJson" placeholder="Paste FHIR Bundle JSON here..."></textarea>
+            </div>
+
+            <div class="btn-group">
+                <button onclick="validateBundle()">Validate Only</button>
+                <button onclick="uploadBundle()" id="uploadBtn">Upload Bundle</button>
+                <button class="btn-secondary" onclick="clearBundle()">Clear</button>
+            </div>
+
+            <div class="loading" id="bundleLoading">
+                <div class="spinner"></div>
+                Processing...
+            </div>
+
+            <div id="bundleResult" class="validation-result" style="display: none;"></div>
+        </div>
+
+        <!-- Tab Content: ICD-11 Lookup -->
+        <div id="icd11-tab" class="tab-content">
+            <h2>ICD-11 Biomedicine Lookup</h2>
+            <div class="form-group">
+                <label>ICD-11 Code:</label>
+                <input type="text" id="icd11Code" placeholder="Enter ICD-11 code (e.g., XK7D2A)">
+            </div>
+            <button onclick="lookupICD11()">Lookup</button>
+            
+            <div class="loading" id="icd11Loading">
+                <div class="spinner"></div>
+                Looking up...
+            </div>
+            
+            <div id="icd11Result" class="search-results" style="display: none;"></div>
+        </div>
+
+        <!-- Tab Content: Auth -->
+        <div id="auth-tab" class="tab-content">
+            <div class="auth-section">
+                <h2>Authentication</h2>
+                
+                <div class="form-group">
+                    <label>Username:</label>
+                    <input type="text" id="authUsername" placeholder="Enter username">
+                </div>
+                
+                <div class="form-group">
+                    <label>Password:</label>
+                    <input type="password" id="authPassword" placeholder="Enter password">
+                </div>
+                
+                <div class="btn-group">
+                    <button onclick="login()">Login</button>
+                    <button class="btn-secondary" onclick="register()">Register</button>
+                </div>
+
+                <div class="loading" id="authLoading">
+                    <div class="spinner"></div>
+                    Processing...
+                </div>
+
+                <div id="authResult" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-detect API base URL (works for both localhost and remote access)
+        const API_BASE = window.location.origin;
+        // Or use explicit URL: const API_BASE = 'http://localhost:8000';
+        
+        let authToken = localStorage.getItem('authToken');
+        let currentUser = localStorage.getItem('currentUser');
+
+        // Initialize
+        if (authToken) {
+            document.getElementById('authStatus').style.display = 'block';
+            document.getElementById('currentUser').textContent = currentUser;
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Show loading
+        function showLoading(id, show = true) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.toggle('active', show);
+            }
+        }
+
+        // Show message
+        function showMessage(containerId, message, type = 'info') {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            container.style.display = 'block';
+        }
+
+        // Search codes
+        function handleSearchKeyup(event) {
+            if (event.key === 'Enter') {
+                searchCodes();
+            }
+        }
+
+        async function searchCodes() {
+            const query = document.getElementById('searchQuery').value;
+            const resultsDiv = document.getElementById('searchResults');
+            
+            showLoading('searchLoading', true);
+            resultsDiv.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_BASE}/fhir/ValueSet/$expand?filter=${query}&_count=20`);
+                const data = await response.json();
+                
+                if (data.expansion && data.expansion.contains.length > 0) {
+                    let html = `<h3>Found ${data.expansion.total} results:</h3>`;
+                    data.expansion.contains.forEach(concept => {
+                        html += `
+                            <div class="result-item">
+                                <span class="code-badge">${concept.code}</span>
+                                <h3>${concept.display}</h3>
+                                <p>System: ${concept.system}</p>
+                            </div>
+                        `;
+                    });
+                    resultsDiv.innerHTML = html;
+                } else {
+                    resultsDiv.innerHTML = '<div class="alert alert-info">No results found</div>';
+                }
+                
+                resultsDiv.style.display = 'block';
+            } catch (error) {
+                showMessage('searchResults', 'Error searching codes: ' + error.message, 'error');
+            } finally {
+                showLoading('searchLoading', false);
+            }
+        }
+
+        // Translate code
+        async function translateCode() {
+            const code = document.getElementById('translateCode').value;
+            const resultDiv = document.getElementById('translateResult');
+            
+            showLoading('translateLoading', true);
+            resultDiv.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_BASE}/fhir/ConceptMap/$translate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        code: code,
+                        system: 'http://namaste.gov.in/ayurveda',
+                        target_system: 'http://id.who.int/icd11/mms'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.result) {
+                    resultDiv.innerHTML = `
+                        <h3>Translation Result:</h3>
+                        <div class="result-item">
+                            <h3>Source (NAMASTE)</h3>
+                            <span class="code-badge">${code}</span>
+                            <p>System: http://namaste.gov.in/ayurveda</p>
+                        </div>
+                        <div style="text-align: center; padding: 20px;">
+                            <span style="font-size: 2em;">⬇️</span>
+                        </div>
+                        <div class="result-item">
+                            <h3>Target (ICD-11)</h3>
+                            <span class="code-badge">${data.code}</span>
+                            <span class="equivalence-badge equiv-exact">${data.equivalence}</span>
+                            <p>${data.display}</p>
+                            <p>System: http://id.who.int/icd11/mms</p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = '<div class="alert alert-error">Translation failed: ' + data.message + '</div>';
+                }
+                
+                resultDiv.style.display = 'block';
+            } catch (error) {
+                showMessage('translateResult', 'Error translating code: ' + error.message, 'error');
+            } finally {
+                showLoading('translateLoading', false);
+            }
+        }
+
+        // Load sample bundle
+        async function loadSampleBundle() {
+            const select = document.getElementById('sampleBundleSelect');
+            const type = select.value;
+            
+            if (type === 'generate') {
+                try {
+                    const response = await fetch(`${API_BASE}/demo/generate-bundle`);
+                    const data = await response.json();
+                    document.getElementById('bundleJson').value = JSON.stringify(data, null, 2);
+                } catch (error) {
+                    alert('Error generating bundle: ' + error.message);
+                }
+                return;
+            }
+
+            const samples = {
+                simple: {
+                    resourceType: 'Bundle',
+                    type: 'transaction',
+                    entry: [{
+                        resource: {
+                            resourceType: 'Observation',
+                            status: 'final',
+                            code: {
+                                coding: [
+                                    { system: 'http://namaste.gov.in/ayurveda', code: 'AYU001', display: 'Vata Dosha Imbalance' },
+                                    { system: 'http://id.who.int/icd11/mms', code: 'XK7D2A', display: 'Traditional Medicine Diagnosis' }
+                                ],
+                                text: 'Vata aggravation'
+                            }
+                        }
+                    }]
+                },
+                patient: {
+                    resourceType: 'Bundle',
+                    type: 'transaction',
+                    entry: [
+                        {
+                            resource: {
+                                resourceType: 'Patient',
+                                id: 'patient-001',
+                                name: [{ text: 'Priya Sharma' }],
+                                gender: 'female'
+                            }
+                        },
+                        {
+                            resource: {
+                                resourceType: 'Observation',
+                                status: 'final',
+                                code: {
+                                    coding: [
+                                        { system: 'http://namaste.gov.in/ayurveda', code: 'AYU002', display: 'Pitta Dosha Imbalance' },
+                                        { system: 'http://id.who.int/icd11/mms', code: 'XK7D2B', display: 'TM Diagnosis' }
+                                    ]
+                                },
+                                subject: { reference: 'Patient/patient-001' }
+                            }
+                        }
+                    ]
+                },
+                invalid: {
+                    resourceType: 'Bundle',
+                    type: 'transaction',
+                    entry: [{
+                        resource: {
+                            resourceType: 'Observation',
+                            status: 'final',
+                            code: {
+                                coding: [
+                                    { system: 'http://namaste.gov.in/ayurveda', code: 'INVALID999', display: 'Invalid Code' }
+                                ]
+                            }
+                        }
+                    }]
+                }
+            };
+
+            if (samples[type]) {
+                document.getElementById('bundleJson').value = JSON.stringify(samples[type], null, 2);
+            }
+        }
+
+        // Validate bundle
+        async function validateBundle() {
+            const bundleText = document.getElementById('bundleJson').value;
+            const resultDiv = document.getElementById('bundleResult');
+            
+            if (!bundleText.trim()) {
+                showMessage('bundleResult', 'Please enter or load a bundle', 'error');
+                return;
+            }
+
+            showLoading('bundleLoading', true);
+            resultDiv.style.display = 'none';
+
+            try {
+                const bundle = JSON.parse(bundleText);
+                const response = await fetch(`${API_BASE}/fhir/Bundle/$validate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bundle)
+                });
+                
+                const data = await response.json();
+                
+                let html = '<h3>Validation Results:</h3>';
+                if (data.validation && data.validation.length > 0) {
+                    data.validation.forEach(issue => {
+                        const alertType = issue.severity === 'error' ? 'error' : 
+                                        issue.severity === 'success' ? 'success' : 'info';
+                        html += `<div class="alert alert-${alertType}">
+                            Entry ${issue.entry}: ${issue.message || issue.code + ' - ' + (issue.display || 'Valid')}
+                        </div>`;
+                    });
+                } else {
+                    html += '<div class="alert alert-success">No validation issues found</div>';
+                }
+                
+                resultDiv.innerHTML = html;
+                resultDiv.style.display = 'block';
+            } catch (error) {
+                showMessage('bundleResult', 'Validation error: ' + error.message, 'error');
+            } finally {
+                showLoading('bundleLoading', false);
+            }
+        }
+
+        // Upload bundle
+        async function uploadBundle() {
+            if (!authToken) {
+                showMessage('bundleResult', 'Please login first to upload bundles', 'error');
+                switchTab('auth');
+                return;
+            }
+
+            const bundleText = document.getElementById('bundleJson').value;
+            const resultDiv = document.getElementById('bundleResult');
+            
+            if (!bundleText.trim()) {
+                showMessage('bundleResult', 'Please enter or load a bundle', 'error');
+                return;
+            }
+
+            showLoading('bundleLoading', true);
+            resultDiv.style.display = 'none';
+
+            try {
+                const bundle = JSON.parse(bundleText);
+                const response = await fetch(`${API_BASE}/fhir/Bundle`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(bundle)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    let html = `<div class="alert alert-success">✅ Bundle uploaded successfully!</div>`;
+                    html += `<p><strong>Bundle ID:</strong> ${data.id}</p>`;
+                    if (data.validation) {
+                        html += '<h3>Validation Summary:</h3>';
+                        data.validation.forEach(issue => {
+                            const alertType = issue.severity === 'error' ? 'error' : 'info';
+                            html += `<div class="alert alert-${alertType}">${issue.message}</div>`;
+                        });
+                    }
+                    resultDiv.innerHTML = html;
+                } else {
+                    let html = '<div class="alert alert-error">❌ Upload failed</div>';
+                    if (data.issues) {
+                        data.issues.forEach(issue => {
+                            html += `<div class="alert alert-error">Entry ${issue.entry}: ${issue.message}</div>`;
+                        });
+                    }
+                    resultDiv.innerHTML = html;
+                }
+                
+                resultDiv.style.display = 'block';
+            } catch (error) {
+                showMessage('bundleResult', 'Upload error: ' + error.message, 'error');
+            } finally {
+                showLoading('bundleLoading', false);
+            }
+        }
+
+        // Clear bundle
+        function clearBundle() {
+            document.getElementById('bundleJson').value = '';
+            document.getElementById('bundleResult').style.display = 'none';
+            document.getElementById('sampleBundleSelect').value = '';
+        }
+
+        // ICD-11 lookup
+        async function lookupICD11() {
+            const code = document.getElementById('icd11Code').value;
+            const resultDiv = document.getElementById('icd11Result');
+            
+            showLoading('icd11Loading', true);
+            resultDiv.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_BASE}/fhir/CodeSystem/icd11/$lookup?code=${code}`);
+                const data = await response.json();
+                
+                if (data.parameter) {
+                    let html = '<div class="result-item">';
+                    html += `<span class="code-badge">${code}</span>`;
+                    data.parameter.forEach(param => {
+                        if (param.name === 'display') {
+                            html += `<h3>${param.valueString}</h3>`;
+                        } else if (param.name === 'definition') {
+                            html += `<p>${param.valueString}</p>`;
+                        } else if (param.name === 'system') {
+                            html += `<p><strong>System:</strong> ${param.valueString}</p>`;
+                        }
+                    });
+                    html += '</div>';
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = '<div class="alert alert-info">Code details not found</div>';
+                }
+                
+                resultDiv.style.display = 'block';
+            } catch (error) {
+                showMessage('icd11Result', 'Lookup error: ' + error.message, 'error');
+            } finally {
+                showLoading('icd11Loading', false);
+            }
+        }
+
+        // Authentication
+        async function register() {
+            const username = document.getElementById('authUsername').value;
+            const password = document.getElementById('authPassword').value;
+            
+            if (!username || !password) {
+                showMessage('authResult', 'Please enter username and password', 'error');
+                return;
+            }
+
+            showLoading('authLoading', true);
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    authToken = data.access_token;
+                    currentUser = username;
+                    localStorage.setItem('authToken', authToken);
+                    localStorage.setItem('currentUser', username);
+                    
+                    showMessage('authResult', '✅ Registration successful! You are now logged in.', 'success');
+                    document.getElementById('authStatus').style.display = 'block';
+                    document.getElementById('currentUser').textContent = username;
+                } else {
+                    showMessage('authResult', '❌ Registration failed: ' + data.detail, 'error');
+                }
+            } catch (error) {
+                showMessage('authResult', 'Registration error: ' + error.message, 'error');
+            } finally {
+                showLoading('authLoading', false);
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('authUsername').value;
+            const password = document.getElementById('authPassword').value;
+            
+            if (!username || !password) {
+                showMessage('authResult', 'Please enter username and password', 'error');
+                return;
+            }
+
+            showLoading('authLoading', true);
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    authToken = data.access_token;
+                    currentUser = username;
+                    localStorage.setItem('authToken', authToken);
+                    localStorage.setItem('currentUser', username);
+                    
+                    showMessage('authResult', '✅ Login successful!', 'success');
+                    document.getElementById('authStatus').style.display = 'block';
+                    document.getElementById('currentUser').textContent = username;
+                } else {
+                    showMessage('authResult', '❌ Login failed: ' + data.detail, 'error');
+                }
+            } catch (error) {
+                showMessage('authResult', 'Login error: ' + error.message, 'error');
+            } finally {
+                showLoading('authLoading', false);
+            }
+        }
+
+        function logout() {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('currentUser');
+            document.getElementById('authStatus').style.display = 'none';
+            showMessage('authResult', 'Logged out successfully', 'info');
+        }
+    </script>
+</body>
+</html>
